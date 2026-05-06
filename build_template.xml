@@ -70,8 +70,7 @@
         <property name="emf.file" location="${dita.temp.dir}/docx/word/media/${svg.name}.emf"/>
         <echo taskname="inkscape">Converting @{svg.file} to ${emf.file}</echo>
         <exec executable="${inkscape.exec}" taskname="inkscape">
-          <arg value="-z"/>
-          <arg value="--export-emf=${emf.file}"/>
+          <arg value="--export-filename=${emf.file}"/>
           <arg file="@{svg.file}"/>
         </exec>
       </sequential>
