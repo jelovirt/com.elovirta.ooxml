@@ -24,16 +24,6 @@
       <matches string="${otversion}" pattern="^[^123]\."/>
     </condition>
 
-    <property environment="env"/>
-    <condition property="inkscape.exec" value="/Applications/Inkscape.app/Contents/Resources/bin/inkscape">
-      <available file="/Applications/Inkscape.app/Contents/Resources/bin/inkscape"/>
-    </condition>
-    <condition property="inkscape.exec" value="${env.ProgramFiles(x86)}\Inkscape\Inkscape.exe">
-      <available file="${env.ProgramFiles(x86)}\Inkscape\Inkscape.exe"/>
-    </condition>
-    <condition property="inkscape.exec" value="${env.PROGRAMFILES}\Inkscape\Inkscape.exe">
-      <available file="${env.PROGRAMFILES}\Inkscape\Inkscape.exe"/>
-    </condition>
   </target>
 
   <target name="dita2docx"
@@ -41,7 +31,7 @@
              build-init,
              preprocess,
              docx.image-metadata,
-             docx.svg2emf,
+             docx.svg2png,
              docx.template,
              docx.merge,
              docx.convert,
@@ -55,27 +45,34 @@
     </pipeline>
   </target>
 
-  <target name="docx.svg2emf" if="inkscape.exec" unless="docx.inkscape.skip">
-    <mkdir dir="${dita.temp.dir}/docx/word/media"/>
-    <for param="svg.file">
-      <path>
-        <fileset dir="${user.input.dir}">
-          <include name="**/*.svg"/>
-        </fileset>
-      </path>
-      <sequential>
-        <local name="svg.name"/>
-        <local name="emf.file"/>
-        <basename property="svg.name" file="@{svg.file}" suffix=".svg"/>
-        <property name="emf.file" location="${dita.temp.dir}/docx/word/media/${svg.name}.emf"/>
-        <echo taskname="inkscape">Converting @{svg.file} to ${emf.file}</echo>
-        <exec executable="${inkscape.exec}" taskname="inkscape">
-          <arg value="-z"/>
-          <arg value="--export-emf=${emf.file}"/>
-          <arg file="@{svg.file}"/>
-        </exec>
-      </sequential>
-    </for>
+  <!-- SVG pictures as PNG, which Word shows: Batik's converter, which the toolkit carries for PDF (the
+       org.dita.pdf2.fop plugin), run once on every SVG the document uses, each written beside its copy and
+       then put in word/media at the same path. The picture's size in Word comes from the SVG's own. -->
+  <target name="docx.svg2png" unless="docx.svg2png.skip">
+    <property name="docx.svg.dir" location="${dita.temp.dir}/docx-svg"/>
+    <delete dir="${docx.svg.dir}" quiet="true"/>
+    <mkdir dir="${docx.svg.dir}"/>
+    <copy todir="${docx.svg.dir}">
+      <dita-fileset format="image"/>
+    </copy>
+    <delete>
+      <fileset dir="${docx.svg.dir}" excludes="**/*.svg"/>
+    </delete>
+    <path id="docx.batik.classpath">
+      <fileset dir="${dita.plugin.org.dita.pdf2.fop.dir}/lib" includes="*.jar"/>
+    </path>
+    <apply executable="${java.home}/bin/java" parallel="true" skipemptyfilesets="true" failonerror="false" taskname="svg2png">
+      <arg value="-Djava.awt.headless=true"/>
+      <arg value="-cp"/>
+      <arg pathref="docx.batik.classpath"/>
+      <arg value="org.apache.batik.apps.rasterizer.Main"/>
+      <arg value="-m"/>
+      <arg value="image/png"/>
+      <fileset dir="${docx.svg.dir}" includes="**/*.svg"/>
+    </apply>
+    <copy todir="${dita.temp.dir}/docx/word/media">
+      <fileset dir="${docx.svg.dir}" includes="**/*.png"/>
+    </copy>
   </target>
 
   <target name="docx.template">
