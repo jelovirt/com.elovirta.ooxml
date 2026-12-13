@@ -26,6 +26,7 @@
   <xsl:import href="document.utils.xsl"/>
   <xsl:import href="document.topic.xsl"/>
   <xsl:import href="document.abbrev-d.xsl"/>
+  <xsl:import href="document.hazard-d.xsl"/>
   <xsl:import href="document.hi-d.xsl"/>
   <xsl:import href="document.markup-d.xsl"/>
   <xsl:import href="document.pr-d.xsl"/>
