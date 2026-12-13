@@ -712,11 +712,20 @@
         </xsl:apply-templates>
         <xsl:apply-templates select="*[position() gt 1]"/>
       </xsl:when>
+      <!-- Blocks with no paragraph first, such as a list: the label on a line of its own, then the
+           blocks. (Each block was also put inside the label's paragraph, so it came out twice, with
+           paragraphs inside a paragraph.) -->
+      <xsl:when test="* and empty(text()[normalize-space()])">
+        <w:p>
+          <xsl:call-template name="generate-block-style"/>
+          <xsl:copy-of select="$prefix"/>
+        </w:p>
+        <xsl:apply-templates select="*"/>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="p">
           <xsl:with-param name="prefix" select="$prefix"/>
         </xsl:call-template>
-        <xsl:apply-templates select="*"/>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:call-template name="end-bookmark"/>
