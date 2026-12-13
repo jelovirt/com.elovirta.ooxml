@@ -485,7 +485,7 @@
                          <xsl:text>media/</xsl:text>
                          <xsl:choose>
                            <xsl:when test="ends-with(@href, '.svg')">
-                             <xsl:value-of select="replace(@href, '\.svg$', '.emf')"/>
+                             <xsl:value-of select="replace(@href, '\.svg$', '.png')"/>
                            </xsl:when>
                            <xsl:otherwise>
                              <xsl:value-of select="@href"/>

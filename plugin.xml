@@ -2,6 +2,7 @@
 <?xml-model href="dita-ot/plugin.rnc" type="application/relax-ng-compact-syntax"?>
 <plugin id="com.elovirta.ooxml">
   <require plugin="org.dita.pdf2"/>
+  <require plugin="org.dita.pdf2.fop"/>
   <transtype name="docx" desc="DOCX">
     <param name="dotx.file" desc="DOCX template file" type="file"/>
     <param name="document.flat.xsl" desc="Preprocess clean-up stylesheet" type="file"/>
@@ -12,7 +13,6 @@
     <param name="numbering.xsl" desc="List and title numberig stylesheet" type="file"/>
     <param name="footnotes.xsl" desc="Footnote stylesheet" type="file"/>
     <param name="document.xml.xsl" desc="Document relations metadata stylesheet" type="file"/>
-    <param name="inkscape.exec" desc="Inkscape executable" type="file"/>
   </transtype>
   <extension-point id="dita.conductor.docx.param" name="DOCX XSLT parameters"/>
   <feature extension="dita.transtype.print" value="docx"/>
