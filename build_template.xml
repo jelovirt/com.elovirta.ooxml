@@ -146,6 +146,12 @@
       <dita:extension id="dita.conductor.docx.param" behavior="org.dita.dost.platform.InsertAction"/>
       <xmlcatalog refid="dita.catalog"/>
     </xslt>
+    <property name="styles.xsl" location="${docx.dir}/word/styles.xsl"/>
+    <xslt style="${styles.xsl}" in="${clean.input.file}" out="${dita.temp.dir}/docx/word/styles.xml" force="true">
+      <param name="template.dir" expression="${dotx.dir.uri}"/>
+      <dita:extension id="dita.conductor.docx.param" behavior="org.dita.dost.platform.InsertAction"/>
+      <xmlcatalog refid="dita.catalog"/>
+    </xslt>
     <property name="footnotes.xsl" location="${docx.dir}/word/footnotes.xsl"/>
     <xslt style="${footnotes.xsl}" in="${clean.input.file}" out="${dita.temp.dir}/docx/word/footnotes.xml" force="true">
       <param name="template.dir" expression="${dotx.dir.uri}"/>
